@@ -12,6 +12,14 @@
 # need; entrypoint middlewares run first, then the router's own.
 
 http:
+  middlewares:
+    # Nest sends JSON uncompressed. The site's homepage fetches /api/rooms
+    # (28 KB) from the browser, and Lighthouse flagged it as the one
+    # uncompressed response on asteriashome.gr/el (30/11/2026). Traefik skips
+    # bodies under 1 KB and anything the upstream already encoded.
+    api-compress:
+      compress: {}
+
   routers:
 
     # ---- api.asteriashome.gr -------------------------------------------
@@ -23,6 +31,7 @@ http:
       service: asterias
       middlewares:
         - body-small@file
+        - api-compress@file
 
     # Puppeteer forks a Chromium per PDF. Higher priority than the catch-all
     # above so these paths get the tight caps instead of the general ones.

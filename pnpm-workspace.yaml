@@ -34,3 +34,6 @@ minimumReleaseAgeExclude:
   - dotenv@18.0.3
   - mongoose@9.10.2
   - supertest@7.3.0
+  - baseline-browser-mapping@2.11.41
+  - brace-expansion@5.1.2
+  - cross-spawn@7.1.2

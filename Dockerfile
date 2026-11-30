@@ -1,7 +1,7 @@
 # Shared base for both installs: node + pnpm + the manifest. Branching the two
 # dependency stages off one base means pnpm is installed once, and BuildKit runs
 # those stages in parallel instead of one after the other.
-FROM node:20-slim AS base
+FROM node:26-slim AS base
 WORKDIR /app
 
 # Puppeteer talks to the distro chromium installed in the final stage, so no
@@ -11,8 +11,10 @@ WORKDIR /app
 ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true \
     PUPPETEER_SKIP_DOWNLOAD=true
 
-RUN npm install -g pnpm@9
-COPY package.json pnpm-lock.yaml .npmrc ./
+# Same pnpm major as the lockfile was written with. pnpm-workspace.yaml carries
+# allowBuilds; without it pnpm >= 11 refuses unapproved install scripts.
+RUN npm install -g pnpm@12.23.0
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 
 
 # Production dependency tree only. Independent of the compile, so it runs
@@ -32,7 +34,7 @@ COPY . .
 RUN pnpm build
 
 
-FROM node:20-slim AS production
+FROM node:26-slim AS production
 WORKDIR /app
 
 ENV NODE_ENV=production \
