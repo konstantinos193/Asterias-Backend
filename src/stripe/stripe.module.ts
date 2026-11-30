@@ -46,7 +46,7 @@ export type StripeClient = Stripe | null;
           // dashboard change to that default alters the shape of webhook
           // payloads and API responses under a running deployment with no code
           // change to point at. Bump this together with the SDK, not alone.
-          apiVersion: '2026-09-30.endive',
+          apiVersion: '2026-11-18.endive',
           appInfo: { name: 'Asterias Homes', version: '1.2.0' },
           maxNetworkRetries: 2,
         });
