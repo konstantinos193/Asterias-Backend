@@ -5,6 +5,7 @@ import { RoomsService } from './rooms.service';
 import { PricingModule } from '../pricing/pricing.module';
 import { AuthModule } from '../auth/auth.module';
 import { AvailabilityEngineModule } from '../availability/availability-engine.module';
+import { SettingsModule } from '../settings/settings.module';
 
 @Module({
   imports: [
@@ -12,6 +13,7 @@ import { AvailabilityEngineModule } from '../availability/availability-engine.mo
     PricingModule,
     AuthModule,
     AvailabilityEngineModule,
+    SettingsModule,
   ],
   controllers: [RoomsController],
   providers: [RoomsService],

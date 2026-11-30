@@ -4,6 +4,8 @@ import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, NotFoundE
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { RoomsService } from './rooms.service';
 import { PricingService } from '../pricing/pricing.service';
+import { AvailabilityEngine } from '../availability/availability-engine';
+import { SettingsService } from '../settings/settings.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { AdminGuard } from '../auth/guards/admin.guard';
 import { CreateRoomDto } from './dto/create-room.dto';
@@ -16,6 +18,8 @@ export class RoomsController {
   constructor(
     private readonly roomsService: RoomsService,
     private readonly pricingService: PricingService,
+    private readonly availability: AvailabilityEngine,
+    private readonly settingsService: SettingsService,
   ) {}
 
   @Post()
@@ -76,8 +80,27 @@ export class RoomsController {
     // discounted figure, exactly as PaymentsService.priceStay charges it.
     const offer = await this.pricingService.applyOffer(quote.subtotal, id, checkIn, checkOut, offerId);
     const taxes = await this.pricingService.applyTaxes(offer.subtotal, quote.nights, guests);
+
+    // The same two checks checkout runs before taking payment, so the booking
+    // wizard can stop at the dates step instead of letting the guest fill in
+    // everything and be refused at "Pay".
+    const [rules, sellability] = await Promise.all([
+      this.settingsService.validateBookingRules(checkIn, checkOut),
+      this.availability.getSellability(new Date(checkIn), new Date(checkOut), [id]),
+    ]);
+    const state = sellability.get(id);
+    const unavailableReason: 'closed' | 'full' | 'off-sale' | 'rules' | null =
+      state && state.unitsFree <= 0 && state.reason !== 'open'
+        ? state.reason
+        : !rules.valid
+          ? 'rules'
+          : null;
+
     return {
       ...quote,
+      bookable: unavailableReason === null && !!state,
+      unavailableReason,
+      bookingRuleErrors: rules.errors,
       offer: offer.offer,
       offerRejected: offer.offerRejected,
       discountAmount: offer.discountAmount,
