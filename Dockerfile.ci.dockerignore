@@ -1,0 +1,10 @@
+# Build context for Dockerfile.ci: the manifest and the prebuilt output only.
+# BuildKit reads this file instead of .dockerignore when the Dockerfile is
+# Dockerfile.ci.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!.npmrc
+!dist
+!public

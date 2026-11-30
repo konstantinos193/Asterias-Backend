@@ -35,6 +35,39 @@ jobs:
         id: image
         run: echo "ref=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.run_number }}" >> "$GITHUB_OUTPUT"
 
+      # The full install and `tsc` run on the runner, inside node:26-slim,
+      # instead of in the Dockerfile's builder stage, so the pnpm store
+      # survives between runs. Outside the checkout (runner.temp), keyed on the
+      # lockfile: a changed lockfile restores the closest older store and only
+      # downloads the difference; actions/cache saves the new key at job end.
+      - name: Restore dependency cache
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/deps-cache
+          key: backend-deps-v1-pnpm-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: backend-deps-v1-pnpm-
+
+      - name: Install and compile
+        run: |
+          set -euo pipefail
+          # One bind mount holding both the checkout and runner.temp, so the
+          # store and node_modules share a filesystem and pnpm hardlinks
+          # instead of copying. /home/runner/work holds <repo>/<repo> and _temp.
+          mkdir -p "$RUNNER_TEMP/deps-cache"
+          work=$(dirname "$RUNNER_TEMP")
+          case "$GITHUB_WORKSPACE" in "$work"/*) ;; *) echo "::error::$GITHUB_WORKSPACE is not under $work"; exit 1 ;; esac
+          docker run --rm \
+            -v "$work:/w" -w "/w/${GITHUB_WORKSPACE#"$work"/}" \
+            -e DEPS_CACHE="/w/${RUNNER_TEMP#"$work"/}/deps-cache" \
+            -e CI=true \
+            -e PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true \
+            -e PUPPETEER_SKIP_DOWNLOAD=true \
+            node:26-slim sh ./.github/ci/build.sh
+          test -f dist/main.js
+
+      # Buildx stays for the runtime image: its layer cache keeps the chromium
+      # and production-deps layers at the same digest between deploys, so ghcr
+      # and the VPS skip them. See the Dockerfile.ci header.
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -55,7 +88,7 @@ jobs:
         uses: docker/build-push-action@v5
         with:
           context: .
-          file: ./Dockerfile
+          file: ./Dockerfile.ci
           target: production
           push: true
           tags: |
@@ -73,7 +106,7 @@ jobs:
         uses: docker/build-push-action@v5
         with:
           context: .
-          file: ./Dockerfile
+          file: ./Dockerfile.ci
           target: production
           push: true
           tags: |

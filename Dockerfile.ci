@@ -1,0 +1,49 @@
+# Runtime image for CI. Packages a dist/ that was already compiled on the
+# runner (.github/ci/build.sh), where the pnpm store survives between runs
+# through actions/cache.
+#
+# The production dependencies are still installed HERE, not on the runner, on
+# purpose: this layer depends only on the manifest and lockfile, so the buildx
+# layer cache gives it the same digest on every deploy until the lockfile
+# changes, and ghcr and the VPS skip it. A node_modules built on the runner and
+# COPYed in would be a new ~200MB layer every deploy for the VPS to pull. The
+# chromium layer is cached the same way.
+#
+# The stages below are ./Dockerfile's `prod-deps` and `production` stages with
+# `COPY --from=builder /app/dist` turned into `COPY dist`. Keep them in step.
+# ./Dockerfile is still the file for a local, self-contained `docker build`.
+#
+# Dockerfile.ci.dockerignore limits the build context to the manifest and the
+# build output.
+
+FROM node:26-slim AS prod-deps
+WORKDIR /app
+ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true \
+    PUPPETEER_SKIP_DOWNLOAD=true
+RUN npm install -g pnpm@12.23.0
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+RUN pnpm install --frozen-lockfile --prod
+
+
+FROM node:26-slim AS production
+WORKDIR /app
+
+ENV NODE_ENV=production \
+    PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true \
+    PUPPETEER_SKIP_DOWNLOAD=true \
+    PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
+
+RUN apt-get update && apt-get install -y \
+    chromium \
+    curl \
+    --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=prod-deps /app/node_modules ./node_modules
+COPY package.json ./
+COPY dist ./dist
+COPY public ./public
+
+EXPOSE 5000
+
+CMD ["node", "dist/main.js"]
