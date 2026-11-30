@@ -115,7 +115,12 @@ export class PaymentsService {
       automatic_payment_methods: {
         enabled: true,
       },
-      metadata: priced.metadata,
+      // Read back onto the booking by createPaidBooking, as for hosted checkout.
+      metadata: {
+        ...priced.metadata,
+        termsAcceptedAt: new Date().toISOString(),
+        termsVersion: createPaymentIntentDto.termsVersion,
+      },
     });
 
     return {
@@ -165,6 +170,10 @@ export class PaymentsService {
       guestEmail: guestInfo.email,
       guestPhone: guestInfo.phone,
       guestLanguage: lang,
+      // The terms box, stamped now (the guest ticked it to get here) and read
+      // back onto the booking by createPaidBooking.
+      termsAcceptedAt: new Date().toISOString(),
+      termsVersion: dto.termsVersion,
     };
     for (let i = 0; i * META_CHUNK < note.length; i++) {
       metadata[`note${i}`] = note.slice(i * META_CHUNK, (i + 1) * META_CHUNK);
@@ -419,7 +428,10 @@ export class PaymentsService {
       vatAmount,
       municipalFee,
       environmentalTax,
+      termsAcceptedAt,
+      termsVersion,
     } = metadata;
+    const termsAt = termsAcceptedAt ? new Date(termsAcceptedAt) : null;
 
     // The breakdown recorded on the PaymentIntent when the guest was quoted.
     // Stored on the booking so the admin panel can show what the total is made
@@ -484,6 +496,8 @@ export class PaymentsService {
           bookingStatus: BOOKING_STATUS.CONFIRMED,
           stripePaymentIntentId: paymentIntentId,
           bookingNumber: await this.bookingNumbers.next(session),
+          termsAcceptedAt: termsAt && Number.isFinite(termsAt.getTime()) ? termsAt : null,
+          termsVersion: termsVersion || null,
         }, { session, pricing: 'paid' });
       });
     } catch (error) {
@@ -636,9 +650,9 @@ export class PaymentsService {
 
   async createCashBooking(
     createCashBookingDto: CreateCashBookingDto,
-    options: { isAdmin: boolean } = { isAdmin: true },
+    options: { isAdmin: boolean; termsVersion?: string } = { isAdmin: true },
   ) {
-    const { isAdmin } = options;
+    const { isAdmin, termsVersion } = options;
     const { roomId, checkIn, checkOut, adults, children, totalAmount, guestInfo, specialRequests, depositAmount, depositPaid } = createCashBookingDto;
 
     const room = await this.roomModel.findById(roomId);
@@ -711,6 +725,9 @@ export class PaymentsService {
           depositAmount: isAdmin && depositAmount != null ? Number(depositAmount) : 0,
           depositPaid: isAdmin && depositPaid === true,
           depositPaidAt: isAdmin && depositPaid === true ? new Date() : null,
+          // Guest requests arrive only with the terms box ticked (RequestCashBookingDto).
+          termsAcceptedAt: termsVersion ? new Date() : null,
+          termsVersion: termsVersion || null,
         }, { session, pricing: isAdmin ? 'negotiated' : 'quote' });
       });
     } finally {

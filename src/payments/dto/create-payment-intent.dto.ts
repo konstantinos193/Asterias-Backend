@@ -3,8 +3,14 @@ import { Type } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
 import { IsAfterStayDate, IsStayDate } from '../../common/validators/stay-dates.validator';
 import { MAX_ADULTS_PER_BOOKING, MAX_CHILDREN_PER_BOOKING } from '../../common/limits';
+import { TermsAcceptanceDto } from './terms-acceptance';
 
-export class CreatePaymentIntentDto {
+/**
+ * Older public card route (Stripe Elements), not used by the site any more.
+ * It still ends in a booking through confirm-payment, so it needs the terms
+ * box like the hosted-checkout route does.
+ */
+export class CreatePaymentIntentDto extends TermsAcceptanceDto {
   @ApiProperty({ description: 'Room to price the stay against' })
   @IsMongoId()
   roomId: string;

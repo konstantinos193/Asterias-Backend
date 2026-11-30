@@ -159,7 +159,8 @@ test('ThrottlerGuard is bound as a global guard', () => {
 const CASH_DTOS = path.join(DIST, 'payments/dto/create-cash-booking.dto');
 const { CreateCashBookingDto, RequestCashBookingDto } = require(CASH_DTOS);
 
-const guestPayload = {
+// What the admin route takes: a stay and a guest, no terms box.
+const stayPayload = {
   roomId: '507f1f77bcf86cd799439011',
   checkIn: '2026-07-01',
   checkOut: '2026-07-05',
@@ -167,6 +168,32 @@ const guestPayload = {
   children: 0,
   guestInfo: { firstName: 'Lee', lastName: 'Ng', email: 'lee@example.com', phone: '+302101234567' },
 };
+// What the site's checkout sends: the same, with the terms box ticked.
+const guestPayload = { ...stayPayload, termsAccepted: true, termsVersion: '2026-11-30' };
+
+test('a guest request without the terms box ticked is rejected', async () => {
+  const missing = plainToInstance(RequestCashBookingDto, stayPayload);
+  const missingErrors = await validate(missing, { whitelist: true, forbidNonWhitelisted: true });
+  assert.deepStrictEqual(missingErrors.map((e) => e.property).sort(), ['termsAccepted', 'termsVersion']);
+
+  const unticked = plainToInstance(RequestCashBookingDto, { ...guestPayload, termsAccepted: false });
+  const untickedErrors = await validate(unticked, { whitelist: true, forbidNonWhitelisted: true });
+  assert.deepStrictEqual(untickedErrors.map((e) => e.property), ['termsAccepted']);
+
+  const badVersion = plainToInstance(RequestCashBookingDto, { ...guestPayload, termsVersion: 'latest' });
+  const versionErrors = await validate(badVersion, { whitelist: true, forbidNonWhitelisted: true });
+  assert.deepStrictEqual(versionErrors.map((e) => e.property), ['termsVersion']);
+});
+
+test('a card checkout without the terms box ticked is rejected', async () => {
+  const { CreateCheckoutSessionDto } = require(path.join(DIST, 'payments/dto/create-checkout-session.dto'));
+  const without = plainToInstance(CreateCheckoutSessionDto, stayPayload);
+  const errors = await validate(without, { whitelist: true, forbidNonWhitelisted: true });
+  assert.deepStrictEqual(errors.map((e) => e.property).sort(), ['termsAccepted', 'termsVersion']);
+
+  const ticked = plainToInstance(CreateCheckoutSessionDto, guestPayload);
+  assert.deepStrictEqual((await validate(ticked, { whitelist: true, forbidNonWhitelisted: true })).map((e) => e.property), []);
+});
 
 test('a guest cannot name their own price', async () => {
   for (const field of ['totalAmount', 'depositAmount', 'depositPaid']) {
@@ -187,13 +214,13 @@ test('a legitimate guest request validates', async () => {
 });
 
 test('the admin route still accepts a negotiated total', async () => {
-  const dto = plainToInstance(CreateCashBookingDto, { ...guestPayload, totalAmount: 420, depositPaid: true, depositAmount: 50 });
+  const dto = plainToInstance(CreateCashBookingDto, { ...stayPayload, totalAmount: 420, depositPaid: true, depositAmount: 50 });
   const errors = await validate(dto, { whitelist: true, forbidNonWhitelisted: true });
   assert.deepStrictEqual(errors.map((e) => e.property), []);
 });
 
 test('the cash DTO rejects a non-ObjectId roomId', async () => {
-  const dto = plainToInstance(CreateCashBookingDto, { ...guestPayload, roomId: '../../etc/passwd' });
+  const dto = plainToInstance(CreateCashBookingDto, { ...stayPayload, roomId: '../../etc/passwd' });
   const errors = await validate(dto, { whitelist: true, forbidNonWhitelisted: true });
   assert.deepStrictEqual(errors.map((e) => e.property), ['roomId']);
 });

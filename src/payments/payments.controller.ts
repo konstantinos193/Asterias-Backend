@@ -120,10 +120,11 @@ export class PaymentsController {
   @Throttle({ default: { limit: 3, ttl: 60000 }, strict: { limit: 3, ttl: 900000 } })
   @ApiOperation({ summary: 'Request to pay on arrival (public)' })
   requestCashBooking(@Body() requestCashBookingDto: RequestCashBookingDto) {
-    return this.paymentsService.createCashBooking(
-      requestCashBookingDto as CreateCashBookingDto,
-      { isAdmin: false },
-    );
+    const { termsAccepted: _accepted, termsVersion, ...booking } = requestCashBookingDto;
+    return this.paymentsService.createCashBooking(booking as CreateCashBookingDto, {
+      isAdmin: false,
+      termsVersion,
+    });
   }
 
   @Public()

@@ -212,6 +212,21 @@ export class Booking {
   @Prop({ default: false })
   awaitingPropertyConfirmation: boolean;
 
+  /**
+   * When the guest ticked "I accept the Terms and the Privacy Policy" at the
+   * site's checkout, as the server saw it. For a card payment this is when the
+   * Stripe session was created, carried through its metadata. Null on admin,
+   * Booking.com and older bookings, which never passed that box.
+   */
+  @ApiProperty({ required: false })
+  @Prop({ type: Date, default: null })
+  termsAcceptedAt: Date;
+
+  /** Which text they accepted: the date of the Terms / Privacy version (asterias-homes lib/legal/version.ts). */
+  @ApiProperty({ required: false })
+  @Prop({ type: String, default: null })
+  termsVersion: string;
+
   @ApiProperty()
   @Prop({ default: false })
   postCheckoutEmailSent: boolean;

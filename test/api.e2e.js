@@ -72,6 +72,7 @@ test('all feature modules boot and HTTP boundaries enforce access, validation an
     payments.createPaymentIntent = async () => ({ clientSecret: 'test-secret', currency: 'eur' });
     const good = await request(server).post('/api/payments/create-payment-intent').send({
       roomId: '507f1f77bcf86cd799439011', checkIn: '2027-06-01', checkOut: '2027-06-03', adults: 2,
+      termsAccepted: true, termsVersion: '2026-11-30',
     }).expect(201);
     assert.equal(good.body.data.currency, 'eur');
     assert.equal(good.body.data.clientSecret, 'test-secret');

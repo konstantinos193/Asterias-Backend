@@ -17,8 +17,10 @@ import { GuestInfoDto } from './confirm-payment.dto';
 import { IsAfterStayDate, IsStayDate } from '../../common/validators/stay-dates.validator';
 import { MAX_ADULTS_PER_BOOKING, MAX_CHILDREN_PER_BOOKING } from '../../common/limits';
 import { GUEST_LANGUAGES, GuestLanguage } from '../../common/enums';
+import { TermsAcceptanceDto } from './terms-acceptance';
 
-export class CreateCheckoutSessionDto {
+/** Guest route: carries the terms box from checkout (see TermsAcceptanceDto). */
+export class CreateCheckoutSessionDto extends TermsAcceptanceDto {
   @ApiProperty()
   @IsMongoId()
   roomId: string;

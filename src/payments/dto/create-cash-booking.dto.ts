@@ -12,7 +12,8 @@ import {
   MaxLength,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import { OmitType } from '@nestjs/swagger';
+import { IntersectionType, OmitType } from '@nestjs/swagger';
+import { TermsAcceptanceDto } from './terms-acceptance';
 import { GuestInfoDto } from './confirm-payment.dto';
 import { IsAfterStayDate, IsStayDate } from '../../common/validators/stay-dates.validator';
 import { MAX_ADULTS_PER_BOOKING, MAX_CHILDREN_PER_BOOKING } from '../../common/limits';
@@ -87,8 +88,8 @@ export class CreateCashBookingDto {
  * outright if a guest sends them, which fails loudly instead of quietly
  * dropping a number the guest thinks they set.
  */
-export class RequestCashBookingDto extends OmitType(CreateCashBookingDto, [
-  'totalAmount',
-  'depositAmount',
-  'depositPaid',
-] as const) {}
+export class RequestCashBookingDto extends IntersectionType(
+  OmitType(CreateCashBookingDto, ['totalAmount', 'depositAmount', 'depositPaid'] as const),
+  // The guest must have ticked the terms box; an admin entering a booking has not.
+  TermsAcceptanceDto,
+) {}

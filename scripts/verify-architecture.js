@@ -23,11 +23,11 @@ const crypto = require('node:crypto');
 const ctx = (handler, user) => ({ getHandler: () => handler, getClass: () => class {}, switchToHttp: () => ({ getRequest: () => ({ user }) }) });
 
 test('payment DTO refuses client currency, malformed dates and invalid occupancy', async () => {
-  const valid = { roomId: '507f1f77bcf86cd799439011', checkIn: '2027-06-01', checkOut: '2027-06-03', adults: 2 };
+  const valid = { roomId: '507f1f77bcf86cd799439011', checkIn: '2027-06-01', checkOut: '2027-06-03', adults: 2, termsAccepted: true, termsVersion: '2026-11-30' };
   const pipe = new ValidationPipe({ transform: true, whitelist: true, forbidNonWhitelisted: true });
   const metadata = { type: 'body', metatype: CreatePaymentIntentDto };
   await pipe.transform(valid, metadata);
-  for (const extra of [{ currency: 'jpy' }, { adults: 0 }, { adults: 1.5 }, { checkIn: 'bad' }, { checkIn: '2027-02-30' }, { checkOut: '2027-05-01' }]) {
+  for (const extra of [{ currency: 'jpy' }, { adults: 0 }, { adults: 1.5 }, { checkIn: 'bad' }, { checkIn: '2027-02-30' }, { checkOut: '2027-05-01' }, { termsAccepted: false }, { termsVersion: undefined }]) {
     await assert.rejects(pipe.transform({ ...valid, ...extra }, metadata), BadRequestException);
   }
 });
