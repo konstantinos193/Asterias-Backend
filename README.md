@@ -7,7 +7,8 @@
 <p align="center">
   <img src="https://img.shields.io/badge/NestJS-12-E0234E?style=flat-square&logo=nestjs&logoColor=white" />
   <img src="https://img.shields.io/badge/TypeScript-7.0-3178C6?style=flat-square&logo=typescript&logoColor=white" />
-  <img src="https://img.shields.io/badge/Node-20_slim-339933?style=flat-square&logo=node.js&logoColor=white" />
+  <img src="https://img.shields.io/badge/Node-26_slim-339933?style=flat-square&logo=node.js&logoColor=white" />
+  <img src="https://img.shields.io/badge/pnpm-12-F69220?style=flat-square&logo=pnpm&logoColor=white" />
   <img src="https://img.shields.io/badge/Mongoose-9-47A248?style=flat-square&logo=mongodb&logoColor=white" />
   <img src="https://img.shields.io/badge/Stripe-live_money-635BFF?style=flat-square&logo=stripe&logoColor=white" />
 </p>
@@ -15,22 +16,23 @@
 <p align="center">
   <img src="https://img.shields.io/badge/deploy-blue%2Fgreen-2496ED?style=flat-square&logo=docker&logoColor=white" />
   <img src="https://img.shields.io/badge/registry-ghcr.io-181717?style=flat-square&logo=github&logoColor=white" />
-  <img src="https://img.shields.io/badge/edge-nginx_or_Traefik-009639?style=flat-square&logo=traefik&logoColor=white" />
-  <img src="https://img.shields.io/badge/PDFs-Puppeteer-40B5A4?style=flat-square&logo=puppeteer&logoColor=white" />
+  <img src="https://img.shields.io/badge/edge-Traefik-24A1C1?style=flat-square&logo=traefikproxy&logoColor=white" />
+  <img src="https://img.shields.io/badge/PDFs-Puppeteer_pool-40B5A4?style=flat-square&logo=puppeteer&logoColor=white" />
   <img src="https://img.shields.io/badge/images-Cloudinary-3448C5?style=flat-square&logo=cloudinary&logoColor=white" />
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/routes-140-blue?style=flat-square" />
-  <img src="https://img.shields.io/badge/modules-24-blue?style=flat-square" />
+  <img src="https://img.shields.io/badge/modules-27-blue?style=flat-square" />
   <img src="https://img.shields.io/badge/controllers-15-blue?style=flat-square" />
   <img src="https://img.shields.io/badge/emails-EL_%7C_EN_%7C_DE-informational?style=flat-square" />
-  <img src="https://img.shields.io/badge/tests-3_verify_scripts-yellow?style=flat-square" />
+  <img src="https://img.shields.io/badge/tests-56_checks_%2B_e2e-success?style=flat-square" />
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/ts--node-deceased-critical?style=flat-square" />
-  <img src="https://img.shields.io/badge/nest_start-also_deceased-critical?style=flat-square" />
+  <img src="https://img.shields.io/badge/default_access-admin_only-important?style=flat-square" />
+  <img src="https://img.shields.io/badge/nest_start-deceased-critical?style=flat-square" />
+  <img src="https://img.shields.io/badge/ts--node-also_deceased-critical?style=flat-square" />
   <img src="https://img.shields.io/badge/license-not_MIT_actually-red?style=flat-square" />
   <img src="https://img.shields.io/badge/guests-real-success?style=flat-square" />
 </p>
@@ -52,25 +54,28 @@ within the hour when something is wrong. Keep that in mind before you push.
 | Layer | What it actually is |
 |---|---|
 | Framework | NestJS 12 |
-| Language | TypeScript 7, strict |
-| Database | MongoDB via Mongoose 9 |
-| Auth | Passport, local plus JWT, with an admin guard that fails closed |
+| Language | TypeScript 7, strict, compiled by the `tsc` binary and nothing else |
+| Runtime | Node 26 in the image. `engines` still says 18, which is optimism about the past |
+| Package manager | pnpm 12. `pnpm-workspace.yaml` carries `allowBuilds`, and pnpm 11 and up refuse install scripts without it |
+| Database | MongoDB via Mongoose 9, every model registered once in `database/persistence.module.ts` |
+| Auth | Passport, local plus JWT. Every route is admin only unless it says otherwise |
 | Rate limiting | `@nestjs/throttler`, two tiers, actually bound as a global guard |
-| Payments | Stripe 23, card and cash on arrival |
-| Email | Nodemailer over Gmail SMTP, templates in Greek, English and German |
-| Images | Cloudinary, with Sharp for local processing |
-| PDF | Puppeteer against the distro Chromium, not a bundled Chrome |
-| Scheduling | `@nestjs/schedule` only, there is no `node-cron` in here |
+| Payments | Stripe 23, API version pinned to `2026-11-18.endive`, card and cash on arrival |
+| Email | Nodemailer over SMTP, templates in Greek, English and German |
+| Images | Cloudinary |
+| PDF | Puppeteer against the distro Chromium, through a bounded browser pool |
+| Scheduling | `@nestjs/schedule` only |
 | Channels | Booking.com webhook ingestion. Inbound only |
+| Compression | Not in Nest. Traefik gzips the JSON at the edge |
 | API docs | Swagger at `/api/docs`, development only |
 
-Two entries in that table used to say something else, so to be explicit:
+Two things this table has been accused of containing, so to be explicit:
 
 **There is no iCal export.** Not a broken one, not a disabled one. No code.
-`ICAL_EXPORT_TOKEN` sits in both env examples guarding an endpoint that was
-never written. **There is no channel manager API** either. `/api/channel-manager`
-has never existed in this repo. Booking.com can push to us and that is the
-whole of it.
+`ICAL_EXPORT_TOKEN` still sits in `.env.production.example` guarding an
+endpoint that was never written. **There is no channel manager API** either.
+Booking.com can push to us and that is the whole of it. The leftover channel
+configuration was deleted, so even the ghost is gone.
 
 ---
 
@@ -83,7 +88,7 @@ Every successful response is wrapped by a global interceptor:
   "statusCode": 200,
   "message": "Success",
   "data": { "the thing you actually wanted": true },
-  "timestamp": "2026-10-26T12:00:00.000Z"
+  "timestamp": "2026-11-30T12:00:00.000Z"
 }
 ```
 
@@ -98,12 +103,46 @@ and do not wear the same envelope. Enjoy.
 
 ---
 
+## Access: closed unless opened
+
+[`DefaultAccessGuard`](src/auth/guards/default-access.guard.ts) is bound as an
+`APP_GUARD`, which means a new route is admin only the moment it exists. To
+let anyone else in, you have to say so on the handler or the controller:
+
+| Decorator | Who gets in |
+|---|---|
+| none | A logged in user whose role is admin. The default |
+| `@Authenticated()` | Any logged in user |
+| `@Public()` | Anyone on the internet |
+
+Both live in [`src/auth/decorators/access.decorator.ts`](src/auth/decorators/access.decorator.ts).
+
+This exists because the old arrangement was the other way round: routes were
+open, and each one had to remember to ask for a guard. Several did not
+remember, in production, which is how `scripts/verify-auth-guards.js` came to
+exist. Forgetting a decorator now gives you a 403 in development instead of a
+data leak in production, which is the correct direction for a mistake to fail.
+
+The global guard runs the JWT strategy first. `JwtAuthGuard` used to run it
+again on routes that also listed it, so one admin request could verify the
+same token and read the same user from Mongo two or three times. It now
+returns early when `request.user` is already set. Same answer, one lookup.
+
+The old `API_KEY` guard is gone. The variable is still in
+`.env.production.example`, protecting nothing, out of habit.
+
+There is also a global `MaintenanceModeGuard`. When the `maintenanceMode`
+setting is on it stops guest facing writes, all of them, including the booking
+route somebody adds next year without knowing it exists.
+
+---
+
 ## Local development
 
 ### Prerequisites
 
-- Node 20 or newer. `engines` still claims 18, the Dockerfile ships 20, trust the Dockerfile
-- pnpm (`npm i -g pnpm`). There is a `package-lock.json` in here too. Ignore it, `pnpm-lock.yaml` is the real one
+- Node 26. The image runs it, so should you
+- pnpm 12 (`npm i -g pnpm@12`). There is a `package-lock.json` in here too. Ignore it, `pnpm-lock.yaml` is the real one
 - MongoDB, local or an Atlas connection string
 
 ### Setup
@@ -116,8 +155,7 @@ cp .env.example .env
 ```
 
 Use `.env.example` for local work. `.env.production.example` is the production
-shape, points at live Stripe keys and `asteriashome.gr`, and is not what you
-want on a laptop.
+shape, points at `asteriashome.gr`, and is not what you want on a laptop.
 
 ### Running it
 
@@ -138,14 +176,18 @@ executable only; the compiler API is expected to return in 7.1.
 ```
 
 `pnpm seed` goes through `ts-node` and dies of the same wound, less politely,
-with `TypeError: Cannot read properties of undefined (reading 'fileExists')`
-when it reaches for `ts.sys`.
+when it reaches for a compiler API that is not there.
 
 So: anything that drives the compiler through its API is dead here until
 TypeScript 7.1 lands, and anything that shells out to `tsc` is fine. `pnpm
-build` is a plain `tsc -p tsconfig.json` and compiles clean. Seeding is
-`node dist/seed.js` after a build. The broken scripts are still in
-`package.json` because removing them would be an admission.
+build` is [`scripts/build.js`](scripts/build.js), which wipes `dist/` and runs
+the `tsc` binary straight out of `node_modules`. Seeding is `node dist/seed.js`
+after a build. The broken scripts are still in `package.json` because removing
+them would be an admission.
+
+The boot validates the environment before anything else is constructed (see
+below), so if it refuses to start, read the first lines of output. It tells
+you exactly which variable it wants.
 
 Once it is up:
 
@@ -161,76 +203,96 @@ for it on the live host. That was deliberate.
 
 ### Tests
 
-There is a `jest` dependency and a `pnpm test` script. There are no Jest tests.
-
-What does exist, and what you should run before touching money or calendars, is
-three regression suites written in `node:test` against the compiled output,
-precisely so they need no TypeScript toolchain:
+There are tests now. Real ones. This is a new sentence for this README.
 
 ```bash
-pnpm build
-node --test scripts/verify-pricing.js       # stay totals, VAT, room combinations
-node --test scripts/verify-availability.js  # the one availability engine
-node --test scripts/verify-auth-guards.js   # guards that were missing in production
-node scripts/audit-endpoints.js             # reflects over dist, prints every route and its guards
+pnpm test        # builds, then 56 node:test checks across four suites
+pnpm test:e2e    # builds, then boots every feature module over HTTP
+pnpm test:auth   # just the guard suite
+pnpm audit:endpoints   # reflects over dist, prints every route and its guards
+node --test scripts/verify-calendar-range.js   # not in pnpm test, run it by hand
+```
+
+`pnpm test` runs `verify-pricing`, `verify-availability`, `verify-auth-guards`
+and `verify-architecture`, all against the compiled `dist/`, precisely so they
+need no TypeScript toolchain. `pretest` builds first, so you cannot test stale
+output by accident.
+
+`test/api.e2e.js` boots the feature modules with Mongo and Stripe replaced by
+doubles, then exercises the real guards, controllers, validation pipes,
+interceptor and exception filter through supertest. Nothing in it can reach a
+production service.
+
+One catch. The guard suite imports modules that run the environment validator,
+so without `MONGODB_URI` and `JWT_SECRET` in the environment it dies with an
+unhandled rejection and reports the whole file as one failure. Any values will
+do, nothing connects:
+
+```bash
+MONGODB_URI=mongodb://127.0.0.1:1/x JWT_SECRET=$(openssl rand -base64 32) pnpm test
 ```
 
 Every case in those files is a bug that was live on the real site, charging real
-guests the wrong amount or selling a room the owner had closed. They are not
-hypotheticals and they are not decorative.
+guests the wrong amount, selling a room the owner had closed, or answering
+admin questions for strangers. They are not hypotheticals and they are not
+decorative.
+
+The `jest` dependency is still installed. It has never run a test in this repo
+and shows no sign of starting.
 
 ---
 
 ## Environment variables
 
-Start from `.env.example`. These are the ones the code actually reads.
+Start from `.env.example`. [`src/config/env.validation.ts`](src/config/env.validation.ts)
+checks them before any provider is built and stops the boot with one readable
+list. A missing `MONGODB_URI` used to surface as a Mongoose timeout thirty
+seconds in, and a missing Stripe key as a 500 on a guest's checkout. Neither
+was a good way to find out.
 
-### Required
+### Required everywhere
 
 | Variable | Notes |
 |---|---|
-| `NODE_ENV` | `development` or `production`. Gates Swagger, CORS defaults and the keep alive pinger |
-| `PORT` | Defaults to 5000. In Docker the container always listens on 5000 and the host maps 5010 or 5011 |
-| `MONGODB_URI` | Read directly at module load, not through `ConfigService`. No URI, no boot |
-| `JWT_SECRET` | Signing secret. Generate with `openssl rand -base64 32` |
+| `MONGODB_URI` | Must start with `mongodb://` or `mongodb+srv://` |
+| `JWT_SECRET` | At least 32 characters, enforced. A short secret signs and verifies perfectly well and is simply guessable. Generate with `openssl rand -base64 32` |
+
+### Required when `NODE_ENV=production`
+
+| Variable | Notes |
+|---|---|
+| `STRIPE_SECRET_KEY` | Live key. An `sk_test_` key in production is refused at boot, because otherwise every real booking quietly takes play money |
+| `STRIPE_WEBHOOK_SECRET` | The signature is verified over the raw body, which is why `main.ts` boots with `rawBody: true` |
+| `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS` | In development email logs instead of sending, so you can leave these out |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Image uploads |
 | `FRONTEND_URL` | Used in email links |
-| `STRIPE_SECRET_KEY` | Live key in production. Read it twice before you paste |
-| `STRIPE_WEBHOOK_SECRET` | The webhook signature is verified over the raw body, which is why `main.ts` boots with `rawBody: true` |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Seed admin credentials. The seed script aborts rather than invent a password |
-| `API_KEY` | Single shared secret for the internal API key guard |
-
-### Email
-
-The email service reads two generations of names and takes whichever it finds,
-because a rename was done halfway:
-
-| Variable | Notes |
-|---|---|
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Current names |
-| `EMAIL_USER`, `EMAIL_PASSWORD`, `EMAIL_APP_PASSWORD` | Older names, still read |
-
-Gmail needs an app password, not the account password.
-
-### Cloudinary
-
-`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`.
 
 ### Optional, and worth knowing about
 
 | Variable | Default | What it does |
 |---|---|---|
-| `CORS_ORIGINS` | unset | Comma separated allowlist. Unset falls back to the two `asteriashome.gr` origins in production, or localhost 3000 and 3001 outside it. Localhost used to be trusted in production as well, which meant any page that could reach a localhost origin was a trusted caller against the live API |
+| `NODE_ENV` | `development` | `development`, `production` or `test`, and nothing else. Gates Swagger, CORS defaults and the validator above |
+| `PORT` | `5000` | In Docker the container always listens on 5000 and the host maps 5010 or 5011 |
+| `SMTP_PORT` | | With the other SMTP settings |
+| `CORS_ORIGINS` | unset | Comma separated allowlist. Unset falls back to the two `asteriashome.gr` origins in production, or localhost 3000 and 3001 outside it. Localhost used to be trusted in production as well, which made any page that could reach a localhost origin a trusted caller against the live API |
+| `RETURN_ORIGINS` | `CORS_ORIGINS` | Origins Stripe may send a guest back to after checkout. Production warns at boot if this or `CORS_ORIGINS` is unset |
 | `TRUST_PROXY` | `1` | Hops to trust for `X-Forwarded-For`. Without it every request looks like it came from the proxy, so the rate limiter treats the entire internet as one client and a single attacker can lock out every guest at once |
-| `NODE_ENABLE_MEMORY_MONITOR` | off | `true` turns on the heap logger. Always on in development |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | | Seed admin credentials. The seed aborts rather than invent a password |
+| `BOOKINGCOM_WEBHOOK_SECRET` | unset | Shared secret on the Booking.com webhook |
+| `NODE_ENABLE_MEMORY_MONITOR` | off | `true` turns on the heap logger. Always on in development, and nothing downstream acts on what it finds |
 | `MEMORY_WARNING_THRESHOLD` | `500` | Megabytes before it starts complaining |
 | `MEMORY_CHECK_INTERVAL` | `60000` | Milliseconds between checks |
-| `BOOKINGCOM_WEBHOOK_SECRET` | unset | Shared secret on the Booking.com webhook |
-| `RENDER_EXTERNAL_URL` | an `onrender.com` URL | The keep alive service pings itself in production to stop a host sleeping. This has not been hosted on Render for a long time and nothing sets this, so in production it currently pings a dead Render URL every few minutes. Harmless, embarrassing, on the list |
+
+The email service also still reads `EMAIL_USER`, `EMAIL_PASSWORD` and
+`EMAIL_APP_PASSWORD`, the names from before a rename that was done halfway.
+Gmail, if you use it, needs an app password, not the account password.
 
 ### Listed in the env examples but read by nothing
 
-- `ICAL_EXPORT_TOKEN`, guarding the iCal endpoint that does not exist
 - `JWT_REFRESH_SECRET`, for the refresh token flow that was never built. Access tokens are all there is
+- `ADMIN_NAME`, which the seed does not ask for
+- `STRIPE_PUBLISHABLE_KEY`, which belongs to the frontend and has never been read here
+- `ICAL_EXPORT_TOKEN` and `API_KEY`, in the production example only, guarding an endpoint that does not exist and a guard that was deleted
 
 Leave them or delete them, but do not assume they protect anything.
 
@@ -238,16 +300,16 @@ Leave them or delete them, but do not assume they protect anything.
 
 ## API surface
 
-140 route handlers across 15 controllers. Everything is under `/api` except the
-liveness probe.
+140 route handlers across 15 controllers and 27 modules. Everything is under
+`/api` except the liveness probe and the landing page.
 
 | Module | Base path | What lives there |
 |---|---|---|
-| Auth | `/api/auth` | Register, login, profile. Both are rate limited, register the harder of the two |
+| Auth | `/api/auth` | Register, login, profile. Both rate limited, register the harder of the two |
 | Rooms | `/api/rooms` | Public listing, quotes, and the `admin/*` subtree for blocks and pricing |
 | Bookings | `/api/bookings` | Booking lifecycle, multi room bookings, room combination search |
-| Payments | `/api/payments` | Stripe intents, checkout sessions, the webhook, cash on arrival requests |
-| Availability | `/api/availability` | Per room, per date, monthly, calendar and overview reads |
+| Payments | `/api/payments` | Stripe intents, checkout sessions, the webhook, refunds, cash on arrival requests |
+| Availability | `/api/availability` | Per room, per date, monthly, calendar and overview reads, plus the booking rules checkout needs |
 | Offers | `/api/offers` | Promotions, discount code validation |
 | Reviews | `/api/reviews` | Guest reviews, Google import, featuring and responses |
 | Contact | `/api/contact` | Contact form, capped at 3 per minute |
@@ -276,8 +338,9 @@ breakdown, which tells an attacker exactly when the process restarted and how it
 is handling load. `/health/database` handed out the database host and name.
 `/health/stripe` published the property's available and pending Stripe balance,
 to anyone who asked, on an unauthenticated URL. That is the owner's cash
-position. It is behind a guard now, and `/health` returns a status and a
-timestamp and nothing else.
+position. It is behind a guard now, and `/health` returns a status, a message
+and a timestamp and nothing else. Health probes are also left out of the
+request log, because the uptime monitor was writing most of it.
 
 Note that `/api/health/details` still reports `version: '1.0.1'` while
 `package.json` says `1.2.0`. Nobody has been brave enough to decide which one is
@@ -294,6 +357,7 @@ burst is capped per minute and a slow drip is capped over the longer window:
 | `POST /api/auth/register` | 3 | 10 per hour |
 | `POST /api/auth/login` | 5 | 20 per 15 min |
 | `POST /api/contact` | 3 | 10 per 15 min |
+| `POST /api/offers/validate-code` | 10 | 40 per 15 min |
 | `POST /api/payments/request-cash-booking` | 3 | 3 per 15 min |
 | `GET /api/pdf/booking-confirmation/:id` | 3 | 15 per 15 min |
 | Stripe intent and checkout session | 10 | 50 per 15 min |
@@ -302,74 +366,117 @@ Worth knowing: `ThrottlerModule.forRoot()` only configures this. For a long
 time nothing bound `ThrottlerGuard` as an `APP_GUARD`, so every limit in the
 codebase, including the one on login, was a comment with syntax highlighting.
 The login endpoint accepted unlimited password guesses. The binding is in
-`app.module.ts` now. Do not remove it to "simplify the providers array".
+`app.module.ts` now, next to the access guard and the maintenance guard. Do not
+remove any of the three to "simplify the providers array".
 
 ### Input handling
 
 `MongoSanitizePipe` runs before `ValidationPipe`, in that order, on purpose. The
 validator can only whitelist DTO shaped input, so handlers with an untyped body
 or query were taking raw Mongo operators. The sanitizer refuses them first,
-typed or not.
+typed or not. Every response also carries `X-Robots-Tag: noindex, nofollow`,
+because an API showing up in Google results helps nobody.
 
 ---
 
 ## Deployment
 
 Push to `main`, and [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)
-does the rest. Two jobs:
+does the rest. Two jobs.
 
-**Build.** A GitHub runner builds the image and pushes it to
-`ghcr.io/konstantinos193/asterias-backend`, tagged with the run number plus
-`latest`. The layer cache lives in GitHub Actions cache, which is why the VPS no
-longer compiles anything.
+### Build, on the runner
 
-That job pushes the image twice if it has to. ghcr intermittently answers a blob
-HEAD during layer push with a bare 403, minutes after the same layers pushed
-cleanly with the same token. It is registry side, there is no fix on our end,
-and the retry costs seconds because the builder still holds every layer.
+1. Restore the pnpm store from `actions/cache`, keyed on the lockfile. A changed
+   lockfile restores the closest older store and downloads only the difference
+2. Run [`.github/ci/build.sh`](.github/ci/build.sh) inside `node:26-slim`:
+   install pnpm 12, `pnpm install --frozen-lockfile`, `pnpm build`. Same image,
+   same pnpm, same flags as the Dockerfile's builder stage, but with a warm store
+3. Package [`Dockerfile.ci`](Dockerfile.ci), which copies the prebuilt `dist/`
+   and `public/` and installs production dependencies inside the image
+4. Push to `ghcr.io/konstantinos193/asterias-backend`, tagged with the run
+   number plus `latest`
 
-**Deploy.** SSH into the VPS, `git reset --hard origin/main`, then
-[`scripts/deploy.sh <image>`](scripts/deploy.sh), which pulls the prebuilt image
-and performs the cutover:
+Step 3 installs dependencies in the image rather than copying them from the
+runner on purpose. That layer depends only on the manifest and the lockfile,
+so the buildx cache keeps its digest identical between deploys and the VPS
+skips pulling it. A `node_modules` built on the runner would be a fresh 200 MB
+layer on every single deploy. The Chromium layer is cached the same way.
+
+[`Dockerfile`](Dockerfile) is still the file for a self contained local
+`docker build`. The two must be kept in step, and the header of `Dockerfile.ci`
+says so in case you forget.
+
+The push runs twice if it has to. ghcr intermittently answers a blob HEAD during
+layer push with a bare 403, minutes after the same layers pushed cleanly with
+the same token. It is registry side, there is no fix on our end, and the retry
+costs seconds because the builder still holds every layer.
+
+### Deploy, on the VPS
+
+SSH in, `git reset --hard origin/main`, then
+[`scripts/deploy.sh <image>`](scripts/deploy.sh). Nothing compiles on the box
+any more. It is a pull and a cutover:
 
 1. Take a `flock` on `/var/lock/asterias-deploy.lock`. GitHub's concurrency
    group queues workflow runs, but not a manual deploy from someone's shell, and
-   two overlapping cutovers will fight over the upstream file and leave the
-   proxy pointed at a container the other run already stopped
+   two overlapping cutovers will fight over the proxy config. The site deploy
+   takes the same lock, so an API deploy and a site deploy wait for each other
 2. Read `.active-color`, pick the idle one. Blue is port 5010, green is 5011
-3. Pull the image, three attempts with backoff. If it cannot pull, stay on the
-   current colour and exit non zero
-4. Retag it locally and `docker compose --profile <colour> up -d`
-5. Poll `127.0.0.1:<port>/health` for up to 120 seconds. If it never comes up,
+3. Check for 2.5 GB of free disk before pulling. If there is less, reclaim, and
+   if there is still less, refuse and stay on the current colour. The image
+   unpacks to about 1.6 GB on a 23 GB disk shared with three other projects,
+   and on 24/9/2026 a pull onto a nearly full disk took a neighbour's database
+   down with it
+4. Pull the image, three attempts with backoff. If it cannot pull, stay put and
+   exit non zero
+5. Retag it locally and `docker compose --profile <colour> up -d`
+6. Poll `127.0.0.1:<port>/health` for up to 120 seconds. If it never comes up,
    dump the container logs, tear the new colour down, stay where we are
-6. Repoint the edge proxy, detecting which one is running rather than assuming
-7. Write the new colour to `.active-color`, stop the old container
-8. Prune old image tags, keeping the newest three so a rollback is one retag
+7. Repoint the edge proxy, then request `https://api.asteriashome.gr/health`
+   through it and insist on a real 200. Not `curl -f`, which counts the
+   proxy's 301 to https as success and once passed without reaching a
+   container at all
+8. Write the new colour to `.active-color`, stop the old container
+9. Prune old image tags, keeping the newest three by default, so a rollback is
+   one retag
 
 Deploys never cancel in flight. A cancel can land after the old container is
 stopped and before the proxy is repointed, which serves 502s to real guests
 until a human notices.
 
-### The edge proxy is not ours alone
+### The edge is Traefik
 
-That VPS runs four unrelated projects behind one `:80` and `:443`. Asterias has
-5010 and 5011; the others sit on their own ports. `deploy.sh` therefore detects
-whether `nginx` or `traefik` is live and writes the matching config, so it keeps
-working before, during and after the Traefik conversion, and keeps working if
-that conversion has to roll back.
+That VPS runs four unrelated projects behind one `:80` and `:443`, and Traefik
+owns both. The system nginx is still installed, stopped and disabled. The
+config lives in this repo under [`traefik/`](traefik/), and the deploy's
+`git reset` is what puts a change on the box. Traefik's file provider watches
+the directory and reloads on write, so there is no restart step.
 
-The two paths differ in an important way. nginx gets `nginx -t` before a reload,
-and a bad file is restored rather than left on disk, because nginx would refuse
-to restart later. Traefik has no `-t` and no reload signal: the file provider
-picks up changes on write, so the new config is written to a temp file and
-`mv`ed into place, since a partial write would be read mid save. A malformed
-file is rejected in process and Traefik keeps serving the old config, so the
-check afterwards confirms the new port is really being served rather than
-validating syntax.
+`deploy.sh` decides which proxy is live by asking who holds port 443, not by
+asking whether a Traefik container exists. Traefik ran staged on side ports
+for weeks before the switch, and "is it running" would have reconfigured a
+proxy nobody was talking to. The nginx path is kept so a rollback of the
+conversion still deploys.
+
+The Traefik path writes `traefik/dynamic/services-asterias.yml` to a temp file
+and `mv`s it into place, because a partial write would be read mid save. There
+is no `traefik -t` and no reload signal, and a malformed file is rejected
+silently while the old config keeps serving, so the check afterwards is the
+health probe through the proxy, not a syntax check. If the probe fails the old
+file goes back.
+
+The API router gzips responses through a `compress` middleware. Nest sends
+JSON uncompressed, the homepage fetches about 28 KB of rooms from the browser,
+and Lighthouse flagged it as the one uncompressed response on the page. PDF
+routes get their own router with tighter caps, because each one forks a
+Chromium.
 
 Read [`traefik/README.md`](traefik/README.md) before touching any of it. It is
 a whole box conversion with CrowdSec in the middle, and the traps are documented
-there.
+there. One open item that lives outside this repo: certbot renewal for
+`asteriashome.gr` is still configured with the nginx authenticator, which
+cannot work with nginx stopped. The certificate expires on 6/2/2027. Fix it
+before then, not on 6/2/2027.
 
 ### GitHub secrets
 
@@ -387,7 +494,8 @@ The repo lives at `/root/asterias-backend` and the containers read
 `.env.production` from there, via `env_file` in
 [`docker-compose.yml`](docker-compose.yml). That file is not in git and is not
 in any example. If you rotate a secret, rotate it there, then deploy, because
-nothing reloads env on its own.
+nothing reloads env on its own. The validator will at least tell you at boot if
+you got it wrong.
 
 ---
 
@@ -396,15 +504,17 @@ nothing reloads env on its own.
 ```
 src/
 ├── main.ts                  # Bootstrap: helmet, CORS, trust proxy, pipes, prefix, Swagger
-├── app.module.ts            # Root module. The APP_GUARD binding lives here
+├── app.module.ts            # Root module. The three APP_GUARD bindings live here
 ├── seed.ts                  # Super admin seed. Run the compiled dist/seed.js
-├── admin/                   # Dashboard, analytics, revenue, occupancy, settings
+├── config/                  # env.validation.ts, the boot time gatekeeper
+├── admin/                   # Dashboard, settings, and the reporting service
 ├── admin-calendar/          # The booking grid: reservations, closures, rates, revisions
-├── auth/                    # Passport strategies, guards, decorators
-├── availability/            # The single availability engine, rules, revisions
+├── auth/                    # Strategies, guards, and the access decorators
+├── availability/            # The single availability engine and its rules
 ├── pricing/                 # PricingService. The only thing allowed to price a stay
-├── bookings/                # Booking lifecycle and multi room search
-├── payments/                # Stripe intents, sessions, webhook, cash bookings
+├── bookings/                # Booking lifecycle, multi room search, domain/BookingWriter
+├── payments/                # Stripe intents, sessions, webhook, refunds, cash bookings
+├── stripe/                  # One global Stripe client, API version pinned
 ├── offers/                  # Promotions and discount codes
 ├── bookingcom-webhook/      # Inbound Booking.com notifications
 ├── rooms/                   # Room CRUD, blocks, quotes
@@ -413,23 +523,36 @@ src/
 ├── users/                   # User reads
 ├── email/                   # Nodemailer service
 ├── translations/            # Email copy in Greek, English and German
-├── pdf/                     # Puppeteer confirmations
+├── pdf/                     # Puppeteer confirmations and the browser pool
 ├── images/                  # Cloudinary upload and delete
 ├── cloudinary/              # Cloudinary client
-├── settings/                # App settings, served through /api/admin/settings
+├── settings/                # Settings service, served through /api/admin/settings
 ├── scheduled-tasks/         # Cron jobs
-├── keep-alive/              # Self pinger. See the RENDER_EXTERNAL_URL note above
 ├── health/                  # Liveness plus the admin only detail endpoints
-├── database/                # Mongoose connection
-├── models/                  # Mongoose schemas
-├── common/                  # Global filter, response interceptor, pipes
-└── utils/                   # Memory monitor, plus some .js files predating the TypeScript port
+├── database/                # Mongoose connection and the shared persistence module
+├── models/                  # Mongoose schemas, all TypeScript now
+├── common/                  # Filter, interceptor, pipes, enums, limits, booking numbers
+└── utils/                   # The memory monitor, and nothing else
 ```
 
-`src/models/` holds ten TypeScript schemas and one `Booking.js`. There are also
-loose `.js` files in `utils/` and `translations/`. They are survivors of the
-JavaScript era, still imported, and not worth converting unless you are already
-in there.
+The JavaScript era is over. `Booking.js`, the loose `.js` files in `utils/` and
+`translations/`, the keep alive pinger that spent its retirement calling a
+Render URL nobody had used in a long time, the nginx templates and the review seed
+data were all deleted. If you find a `.js` file under `src/`, someone brought it
+back.
+
+### Where the rules live
+
+- `PricingService` is the only thing allowed to work out what a stay costs
+- `availability/` is the only thing allowed to say whether a room is free
+- `bookings/domain/` holds `BookingWriter`, the only thing allowed to insert a
+  booking. Direct, grouped, paid, cash and Booking.com bookings all go through
+  it, and it keeps track of whether the price was quoted, negotiated or already
+  paid
+- `common/booking-number/` hands out direct booking numbers from an atomic
+  yearly counter, so two guests checking out in the same second do not share one
+- `common/enums.ts` and `common/limits.ts` hold the statuses, roles, sources and
+  caps that schemas, DTOs and services used to each spell their own way
 
 ### Scheduled tasks
 
@@ -447,11 +570,15 @@ all through `@nestjs/schedule`:
 
 There is also `runTaskManually(taskName)` plus `triggerReminderCheck` and
 `triggerInventoryCheck`, for when you need a job to run now and do not want to
-wait for the hour to turn.
+wait for the hour to turn. The jobs honour the notification switches in the
+admin settings, so turning reminders off actually turns them off.
 
-They are started explicitly from `main.ts` and stopped on `SIGTERM` and
-`SIGINT`, so a blue/green cutover does not leave two processes sending the same
-reminder email to the same guest. Twice.
+They start themselves in `onModuleInit` and stop in `onModuleDestroy`, which
+`app.close()` runs on `SIGTERM` and `SIGINT`. They used to need a
+`startTasks()` call from `main.ts`, and reordering that function silently
+disabled all five cron jobs. Stopping cleanly matters too: a blue/green cutover
+must not leave two processes sending the same reminder email to the same guest.
+Twice.
 
 ---
 
@@ -461,30 +588,35 @@ In rough order of how much time each one has cost someone.
 
 **The `data` wrapper.** Covered above. Unwrap it.
 
-**`t()` returns the key on a miss.** On the frontend side of this project, a
-missing translation key returns the key itself, which is a truthy string, which
-means `t(key) || "fallback"` never reaches the fallback. Every such fallback in
-the codebase is dead code. Mentioned here because the email translations in
-`src/translations/` feed the same habit.
+**A new route is admin only.** If your public endpoint answers 403, you forgot
+`@Public()`. This is the system working.
 
 **`nest` and `ts-node` are both out of action.** Build, then run `dist`.
+
+**`pnpm test` without `MONGODB_URI` and `JWT_SECRET`** reports one mysterious
+file level failure. Set them to anything.
 
 **Do not kill node by image name.** On the dev machine this repo shares a box
 with several other Node projects. `taskkill /im node.exe` takes down whatever
 else was running, including the thing you were about to compare against. Find
 the PID holding the port and kill that one.
 
-**Two env files, two different worlds.** `.env.production.example` carries live
-Stripe keys and the production origins. It is not a local template.
-
-**`MONGODB_URI` is read at module load**, not through `ConfigService`, so a
-missing or malformed URI fails at import time with a less helpful error than you
-would like.
+**`t()` returns the key on a miss.** On the frontend, a missing translation
+key comes back as the key itself, which is a truthy string, so
+`t(key) || "fallback"` never reaches the fallback. Mentioned here because the
+email translations in `src/translations/` feed the same habit.
 
 **Stripe webhooks need the raw bytes.** The app boots with `rawBody: true` for
 exactly this. Any middleware that consumes or re transforms the body before the
 webhook handler breaks signature verification, and it breaks it silently in the
 sense that every event starts returning 400 and payments stop being confirmed.
+
+**The Stripe API version is pinned.** It moves together with the SDK, in
+`src/stripe/stripe.module.ts`. Bump one without the other and the types and
+the wire format disagree in ways that only show up on a real payment.
+
+**Two env files, two different worlds.** `.env.production.example` carries the
+production origins and production shaped values. It is not a local template.
 
 **The seed script will not invent an admin password.** It aborts without
 `ADMIN_PASSWORD`. This is on purpose.
@@ -503,8 +635,10 @@ sense that every event starts returning 400 and payments stop being confirmed.
   it. They used to each have their own opinion, which is how the owner closed an
   apartment, watched the admin calendar go grey, and found the public site still
   selling those nights
-- `AdminGuard` fails closed. If it cannot establish that the caller is an admin,
-  the answer is no
+- Every booking is written by `BookingWriter`. Every booking number comes from
+  the counter
+- Access is decided by decorators on the route. No decorator means admin only,
+  and admin checks fail closed
 - Email copy exists in Greek, English and German. If you touch one, touch all
   three
 - No emoji in guest facing copy. The console logs are a different matter and
@@ -514,7 +648,7 @@ sense that every event starts returning 400 and payments stop being confirmed.
 
 ## License
 
-Not MIT. The previous README said MIT and that was simply wrong.
+Not MIT. An earlier README said MIT and that was simply wrong.
 
 This is commissioned work. The site and this API were built for the property by
 **Adinfinity**, an advertising and digital agency in Arta operating since 2013,
@@ -537,6 +671,6 @@ so in writing, which is not this README.
 
 ---
 
-Real guests, real cards, one server. Build before you run, run the verify
-scripts before you touch money or calendars, and do not deploy on a Friday
-evening in August.
+Real guests, real cards, one server. Build before you run, run the tests before
+you touch money, calendars or guards, and do not deploy on a Friday evening in
+August.
