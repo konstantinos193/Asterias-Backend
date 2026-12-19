@@ -60,7 +60,7 @@ within the hour when something is wrong. Keep that in mind before you push.
 | Database | MongoDB via Mongoose 9, every model registered once in `database/persistence.module.ts` |
 | Auth | Passport, local plus JWT. Every route is admin only unless it says otherwise |
 | Rate limiting | `@nestjs/throttler`, two tiers, actually bound as a global guard |
-| Payments | Stripe 23, API version pinned to `2026-11-18.endive`, card and cash on arrival |
+| Payments | Stripe 23, API version pinned to `2026-12-16.endive`, card and cash on arrival |
 | Email | Nodemailer over SMTP, templates in Greek, English and German |
 | Images | Cloudinary |
 | PDF | Puppeteer against the distro Chromium, through a bounded browser pool |
@@ -142,7 +142,7 @@ route somebody adds next year without knowing it exists.
 ### Prerequisites
 
 - Node 26. The image runs it, so should you
-- pnpm 12 (`npm i -g pnpm@12`). There is a `package-lock.json` in here too. Ignore it, `pnpm-lock.yaml` is the real one
+- pnpm 12 (`npm i -g pnpm@12`). `pnpm-lock.yaml` is the only lockfile
 - MongoDB, local or an Atlas connection string
 
 ### Setup

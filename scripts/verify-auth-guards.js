@@ -143,6 +143,10 @@ test('AuthService pins the role to USER regardless of input', async () => {
 
 test('ThrottlerGuard is bound as a global guard', () => {
   // The limits existed before this; nothing enforced them.
+  // Loading AppModule runs the env validator. This test only reads metadata,
+  // so placeholders are enough; it must not depend on a local .env.
+  process.env.MONGODB_URI ??= 'mongodb://127.0.0.1:27017/verify-auth-guards';
+  process.env.JWT_SECRET ??= 'verify-auth-guards-placeholder-secret-0123456789abcdef';
   const { AppModule } = require(path.join(DIST, 'app.module'));
   const providers = Reflect.getMetadata('providers', AppModule) || [];
   const bound = providers.some(

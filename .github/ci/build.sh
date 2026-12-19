@@ -15,7 +15,7 @@
 # node-gyp, add them back here with apt-get.
 set -eu
 
-npm install -g --silent pnpm@12.23.0
+npm install -g --silent pnpm@12.30.1
 pnpm install --frozen-lockfile --store-dir "$DEPS_CACHE/pnpm-store"
 
 pnpm build

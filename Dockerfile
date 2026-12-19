@@ -13,7 +13,7 @@ ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true \
 
 # Same pnpm major as the lockfile was written with. pnpm-workspace.yaml carries
 # allowBuilds; without it pnpm >= 11 refuses unapproved install scripts.
-RUN npm install -g pnpm@12.23.0
+RUN npm install -g pnpm@12.30.1
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 
 
