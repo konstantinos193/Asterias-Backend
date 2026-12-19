@@ -13,7 +13,7 @@
 
 services:
   traefik:
-    image: traefik:v3.6
+    image: traefik:v3.8
     container_name: traefik
     restart: unless-stopped
     # Host networking, for two reasons: every upstream on this box is published
@@ -46,7 +46,7 @@ services:
         max-file: "3"
 
   crowdsec:
-    image: crowdsecurity/crowdsec:v1.8.0
+    image: crowdsecurity/crowdsec:v1.8.3
     container_name: crowdsec
     restart: unless-stopped
     environment:

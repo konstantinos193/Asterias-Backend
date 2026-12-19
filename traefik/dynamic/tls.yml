@@ -37,7 +37,11 @@ tls:
         - TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
         - TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
         - TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305
+      # X25519MLKEM768 first: the post-quantum hybrid current browsers offer.
+      # X25519 and P-256 stay for older clients; Traefik 3.8 logs a warning
+      # about them at startup, which is expected.
       curvePreferences:
+        - X25519MLKEM768
         - X25519
         - CurveP256
       sniStrict: false

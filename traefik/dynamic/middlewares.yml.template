@@ -34,7 +34,7 @@ http:
     # AppSec (the WAF) is a different path: it does inspect requests inline
     # over HTTP, which costs real milliseconds. It is worth it because it
     # catches what an IP list cannot -- SQLi/RCE probes, CVE scans and, from
-    # plugin 1.8.0 + CrowdSec 1.8.0, bot detection.
+    # plugin 1.8.5 + CrowdSec 1.8.3, bot detection.
     crowdsec:
       plugin:
         crowdsec:

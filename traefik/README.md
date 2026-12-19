@@ -8,7 +8,7 @@ an asterias-only one.
 internet
    │
    ▼
-Traefik v3.6  (host network, :80 → :443)
+Traefik v3.8  (host network, :80 → :443)
    │   entrypoint middleware chain, in order:
    │     1. crowdsec          IP reputation + WAF        → 403
    │     2. security-headers  HSTS, nosniff, CSP, frame-deny
