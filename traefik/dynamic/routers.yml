@@ -65,15 +65,9 @@ http:
         - body-upload@file
 
     # ---- api.kyklosedu.gr ----------------------------------------------
-    # Kept pointing at the project's own nginx container on :8081 rather than
-    # at Nest directly: that nginx holds the 50MB body cap and the 300s upload
-    # timeouts this project needs, and bypassing it is a separate change.
-    kyklos:
-      rule: "Host(`api.kyklosedu.gr`)"
-      entryPoints: [websecure]
-      service: kyklos
-      middlewares:
-        - body-upload@file
+    # Not here: Kyklos-Backend/deploy-traefik-route.sh writes kyklos-api.yml
+    # (router and service kyklos-api) on every blue/green deploy, pointing
+    # straight at the live colour. The kyklos-nginx container is gone.
 
     # ---- api.adinfinity.gr ---------------------------------------------
     adinfinity:
@@ -140,12 +134,6 @@ http:
         - dashboard-auth@file
 
   services:
-    kyklos:
-      loadBalancer:
-        servers:
-          - url: "http://127.0.0.1:8081"
-        passHostHeader: true
-
     adinfinity:
       loadBalancer:
         servers:
