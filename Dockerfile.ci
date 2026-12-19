@@ -46,4 +46,8 @@ COPY public ./public
 
 EXPOSE 5000
 
+# Not root (audit 19/12/2026). The app writes nothing under /app, and
+# Chromium for the PDFs was checked to render as this user.
+USER node
+
 CMD ["node", "dist/main.js"]
