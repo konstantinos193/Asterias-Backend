@@ -85,15 +85,29 @@ http:
 
     # ---- mail.adinfinity.gr --------------------------------------------
     # stalwart's admin UI, running on the host (not in Docker) on :8080.
-    # An admin panel has no reason to be open to the internet; fill in
-    # admin-allowlist's sourceRange and this becomes genuinely closed.
+    # Closed to the internet since 19/12/2026: the info@ password leaked and
+    # it was also the admin password, so the panel was a full takeover path.
+    # Reach it with `ssh -L 8080:127.0.0.1:8080 asterias` and open
+    # http://localhost:8080. Mail itself is IMAP/SMTP and does not use this.
     mail-admin:
       rule: "Host(`mail.adinfinity.gr`)"
       entryPoints: [websecure]
       service: mail-admin
       middlewares:
+        - admin-allowlist@file
         - auth-rate-limit@file
         - body-upload@file
+
+    # Only the discovery documents mail apps fetch to find the server settings
+    # stay public. They carry no login and no data.
+    mail-discovery:
+      rule: "Host(`mail.adinfinity.gr`) && (PathPrefix(`/.well-known/`) || Path(`/mail/config-v1.1.xml`) || PathPrefix(`/autodiscover/`) || PathPrefix(`/Autodiscover/`))"
+      entryPoints: [websecure]
+      priority: 1000
+      service: mail-admin
+      middlewares:
+        - auth-rate-limit@file
+        - body-small@file
 
     # ---- api.melissourgoi.dev ------------------------------------------
     # The only vhost nginx served on plain :80 with no certificate -- and as of
